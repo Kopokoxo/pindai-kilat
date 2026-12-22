@@ -1,0 +1,6 @@
+{
+  "name": "PindaiKilat",
+  "description": "Pemindai semua jenis barcode dan QR Code 100% offline dengan riwayat lokal, tema mengikuti sistem, dan ekspor laporan ke PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

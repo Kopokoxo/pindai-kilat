@@ -1,0 +1,177 @@
+<resources>
+    <string name="app_name">PindaiKilat</string>
+
+    <!-- Navigation -->
+    <string name="nav_scan">Pindai</string>
+    <string name="nav_history">Riwayat</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <!-- Offline badge -->
+    <string name="offline_badge">100% Offline</string>
+
+    <!-- Scanner -->
+    <string name="scanner_title">PindaiKilat</string>
+    <string name="scanner_hint">Arahkan kamera ke barcode atau QR Code</string>
+    <string name="scanner_hint_batch">Mode Beruntun aktif • Ketuk hasil untuk detail</string>
+    <string name="scanner_flash_on">Matikan senter</string>
+    <string name="scanner_flash_off">Nyalakan senter</string>
+    <string name="scanner_flip_camera">Balik kamera</string>
+    <string name="scanner_batch_mode">Mode beruntun</string>
+    <string name="scanner_gallery">Galeri</string>
+    <string name="scanner_manual">Manual</string>
+    <string name="scanner_zoom_1x">1x</string>
+    <string name="scanner_zoom_2x">2x</string>
+    <string name="scanner_permission_title">Izin Kamera Diperlukan</string>
+    <string name="scanner_permission_desc">Aktifkan akses kamera untuk memindai semua jenis barcode secara langsung dan 100% offline. Tidak ada data yang dikirim ke internet.</string>
+    <string name="scanner_permission_button">Izinkan Kamera</string>
+    <string name="scanner_permission_settings">Buka Pengaturan</string>
+    <string name="scanner_no_barcode_in_image">Tidak ada barcode yang terdeteksi pada gambar tersebut.</string>
+    <string name="scanner_image_error">Gagal membaca gambar dari galeri.</string>
+    <string name="scanner_camera_unavailable">Kamera tidak tersedia pada perangkat ini. Gunakan Galeri atau Input Manual.</string>
+    <string name="scanner_last_scanned">Terakhir dipindai</string>
+    <string name="scanner_duplicate_ignored">Kode sama baru saja dipindai</string>
+    <string name="scanner_gallery_decoding">Memindai gambar…</string>
+
+    <!-- Manual Entry -->
+    <string name="manual_title">Input Barcode Manual</string>
+    <string name="manual_subtitle">Tambahkan kode secara manual untuk menyimpan, membuat grafik barcode, atau mengekspor ke PDF.</string>
+    <string name="manual_value_label">Isi Kode / Teks</string>
+    <string name="manual_value_placeholder">Contoh: 8991234567890 atau https://…</string>
+    <string name="manual_format_label">Format Barcode</string>
+    <string name="manual_note_label">Catatan (opsional)</string>
+    <string name="manual_save">Simpan &amp; Lihat</string>
+
+    <!-- Result / Detail Sheet -->
+    <string name="result_title">Hasil Pemindaian</string>
+    <string name="result_action_open_url">Buka Tautan</string>
+    <string name="result_action_call">Hubungi</string>
+    <string name="result_action_email">Kirim Email</string>
+    <string name="result_action_sms">Kirim SMS</string>
+    <string name="result_action_map">Buka Peta</string>
+    <string name="result_action_copy_wifi">Salin Sandi Wi-Fi</string>
+    <string name="result_action_copy">Salin</string>
+    <string name="result_action_share">Bagikan</string>
+    <string name="result_action_export_pdf">PDF</string>
+    <string name="result_action_delete">Hapus</string>
+    <string name="result_action_scan_again">Pindai Lagi</string>
+    <string name="result_action_close">Tutup</string>
+    <string name="result_copied">Disalin ke papan klip</string>
+    <string name="result_wifi_copied">Sandi Wi-Fi disalin ke papan klip</string>
+    <string name="result_note_label">Catatan Pribadi</string>
+    <string name="result_note_placeholder">Tambahkan nama produk, lokasi, atau keterangan…</string>
+    <string name="result_note_save">Simpan Catatan</string>
+    <string name="result_note_saved">Catatan disimpan</string>
+    <string name="result_preview_barcode">Pratinjau Kode</string>
+    <string name="result_no_app_found">Tidak ada aplikasi yang dapat membuka tautan ini.</string>
+    <string name="result_favorite_add">Tandai favorit</string>
+    <string name="result_favorite_remove">Hapus dari favorit</string>
+    <string name="result_detail_wifi_ssid">Nama Jaringan (SSID)</string>
+    <string name="result_detail_wifi_security">Keamanan</string>
+    <string name="result_detail_wifi_pass">Kata Sandi</string>
+
+    <!-- Categories -->
+    <string name="category_url">Tautan Web</string>
+    <string name="category_wifi">Wi-Fi</string>
+    <string name="category_email">Email</string>
+    <string name="category_phone">Telepon</string>
+    <string name="category_sms">SMS</string>
+    <string name="category_geo">Lokasi</string>
+    <string name="category_contact">Kontak</string>
+    <string name="category_product">Produk</string>
+    <string name="category_text">Teks</string>
+
+    <!-- History -->
+    <string name="history_title">Riwayat Pemindaian</string>
+    <string name="history_search_hint">Cari kode, catatan, atau format…</string>
+    <string name="history_export_pdf">Ekspor PDF</string>
+    <string name="history_select_mode">Pilih beberapa item</string>
+    <string name="history_select_all">Pilih semua</string>
+    <string name="history_cancel_select">Batal pilih</string>
+    <string name="history_selected_count">%1$d dipilih</string>
+    <string name="history_delete_selected">Hapus terpilih</string>
+    <string name="history_filter_all">Semua</string>
+    <string name="history_filter_qr">QR Code</string>
+    <string name="history_filter_product">Produk</string>
+    <string name="history_filter_1d">1D Lain</string>
+    <string name="history_filter_2d">2D Lain</string>
+    <string name="history_filter_fav">Favorit</string>
+    <string name="history_sort_newest">Terbaru</string>
+    <string name="history_sort_oldest">Terlama</string>
+    <string name="history_sort_az">A–Z</string>
+    <string name="history_empty_title">Belum Ada Riwayat</string>
+    <string name="history_empty_desc">Setiap barcode atau QR Code yang Anda pindai akan tersimpan otomatis secara lokal dan offline di sini.</string>
+    <string name="history_empty_filtered_title">Tidak Ada Hasil</string>
+    <string name="history_empty_filtered_desc">Ubah kata kunci pencarian atau filter untuk melihat pemindaian lainnya.</string>
+    <string name="history_start_scan">Mulai Memindai</string>
+    <string name="history_summary_total">%1$d Pemindaian</string>
+    <string name="history_summary_formats">%1$d Format</string>
+    <string name="history_today">Hari Ini</string>
+    <string name="history_yesterday">Kemarin</string>
+    <string name="history_deleted">Item dihapus dari riwayat</string>
+    <string name="history_undo">Urungkan</string>
+    <string name="history_delete_confirm_title">Hapus Riwayat?</string>
+    <string name="history_delete_selected_desc">Yakin ingin menghapus %1$d item terpilih dari perangkat ini?</string>
+    <string name="history_delete_all_desc">Seluruh %1$d catatan pemindaian akan dihapus secara permanen dari penyimpanan lokal.</string>
+
+    <!-- PDF Export -->
+    <string name="pdf_dialog_title">Ekspor Laporan PDF</string>
+    <string name="pdf_report_title_label">Judul Laporan</string>
+    <string name="pdf_default_title">Laporan Riwayat Pemindaian</string>
+    <string name="pdf_scope_label">Data yang Diekspor</string>
+    <string name="pdf_scope_all">Semua (%1$d)</string>
+    <string name="pdf_scope_filtered">Filter (%1$d)</string>
+    <string name="pdf_scope_favorite">Favorit (%1$d)</string>
+    <string name="pdf_scope_selected">Terpilih (%1$d)</string>
+    <string name="pdf_include_notes">Sertakan catatan pribadi</string>
+    <string name="pdf_include_summary">Sertakan ringkasan statistik</string>
+    <string name="pdf_est_info">%1$d data • Estimasi ±%2$d KB</string>
+    <string name="pdf_save_button">Simpan PDF</string>
+    <string name="pdf_share_button">Bagikan PDF</string>
+    <string name="pdf_export_success">PDF berhasil disimpan</string>
+    <string name="pdf_export_error">Gagal membuat berkas PDF. Coba lagi.</string>
+    <string name="pdf_no_data">Tidak ada data yang dipilih untuk diekspor.</string>
+    <string name="pdf_exporting">Menyusun dokumen PDF…</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_section_appearance">Tampilan</string>
+    <string name="settings_theme_title">Tema Aplikasi</string>
+    <string name="settings_theme_system">Ikuti Sistem</string>
+    <string name="settings_theme_light">Terang</string>
+    <string name="settings_theme_dark">Gelap</string>
+    <string name="settings_dynamic_color">Warna Dinamis (Material You)</string>
+    <string name="settings_dynamic_color_desc">Menyesuaikan palet warna dengan wallpaper perangkat (Android 12+)</string>
+
+    <string name="settings_section_scanner">Perilaku Pemindai</string>
+    <string name="settings_vibrate">Getar saat terdeteksi</string>
+    <string name="settings_vibrate_desc">Umpan balik haptik singkat ketika barcode terbaca</string>
+    <string name="settings_beep">Suara bip saat terdeteksi</string>
+    <string name="settings_beep_desc">Bunyi konfirmasi ringan tanpa internet</string>
+    <string name="settings_auto_save">Simpan otomatis ke riwayat</string>
+    <string name="settings_auto_save_desc">Catat setiap hasil pindai langsung ke database lokal</string>
+    <string name="settings_prevent_dup">Cegah duplikat beruntun</string>
+    <string name="settings_prevent_dup_desc">Abaikan kode yang sama dalam beberapa detik</string>
+    <string name="settings_batch">Mode pindai beruntun</string>
+    <string name="settings_batch_desc">Terus memindai tanpa membuka lembar detail setiap kali</string>
+
+    <string name="settings_section_data">Data &amp; Penyimpanan Lokal</string>
+    <string name="settings_storage_title">Ukuran Database Lokal</string>
+    <string name="settings_storage_value">%1$d data • %2$s</string>
+    <string name="settings_export_all">Ekspor Semua Data ke PDF</string>
+    <string name="settings_export_all_desc">Buat dokumen A4 rapi dengan tabel dan ringkasan</string>
+    <string name="settings_clear_all">Hapus Semua Riwayat</string>
+    <string name="settings_clear_all_desc">Bersihkan seluruh data pemindaian lokal</string>
+    <string name="settings_cleared">Semua riwayat telah dihapus</string>
+
+    <string name="settings_section_about">Tentang &amp; Format Didukung</string>
+    <string name="settings_about_title">PindaiKilat v1.0</string>
+    <string name="settings_about_subtitle">Ringan • 100% Offline • Tanpa Iklan • PDF Native</string>
+    <string name="settings_formats_title">15 Format Barcode Didukung</string>
+    <string name="settings_formats_desc">Seluruh pemindaian dan pembuatan grafik kode diproses langsung di perangkat menggunakan mesin dekode offline.</string>
+
+    <!-- Common -->
+    <string name="cancel">Batal</string>
+    <string name="delete">Hapus</string>
+    <string name="clear_search">Hapus pencarian</string>
+    <string name="close">Tutup</string>
+</resources>
