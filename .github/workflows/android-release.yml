@@ -26,6 +26,23 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Ambil informasi versi rilis
+        id: meta
+        run: |
+          VERSION_NAME=$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)"/\1/')
+          VERSION_CODE=$(grep -oE 'versionCode\s*=\s*[0-9]+' app/build.gradle.kts | head -n1 | grep -oE '[0-9]+')
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v${VERSION_NAME:-1.0}"
+          fi
+          SHORT_SHA="${GITHUB_SHA::7}"
+          echo "version_name=${VERSION_NAME:-1.0}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE:-1}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=PindaiKilat-${TAG}.apk" >> "$GITHUB_OUTPUT"
+
       - name: Siapkan debug keystore
         run: |
           if [ ! -f debug.keystore ]; then
@@ -42,26 +59,46 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
+      - name: Siapkan berkas APK rilis
+        run: |
+          mkdir -p release-apk
+          SRC_APK=$(ls app/build/outputs/apk/debug/*.apk | head -n1)
+          cp "$SRC_APK" "release-apk/${{ steps.meta.outputs.apk_name }}"
+          ls -lh release-apk/
+
       - name: Upload Artefak APK
         uses: actions/upload-artifact@v4
         with:
           name: PindaiKilat-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: release-apk/*.apk
 
-      - name: Publikasikan GitHub Release otomatis (saat push tag v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publikasikan GitHub Release otomatis di halaman awal repo
         uses: softprops/action-gh-release@v2
         with:
-          name: PindaiKilat ${{ github.ref_name }}
-          body: |
-            Rilis otomatis **PindaiKilat ${{ github.ref_name }}** untuk pemakaian pribadi.
-
-            - Pemindai 15 jenis barcode & QR Code 100% offline
-            - Riwayat lokal Room (cari, filter, favorit, catatan)
-            - Ekspor laporan PDF A4 bawaan Android
-            - Tema mengikuti sistem (Terang / Gelap / Material You)
-
-            Detail lengkap dapat dilihat di `README.md` dan `CHANGELOG.md`.
-          files: app/build/outputs/apk/debug/*.apk
+          tag_name: ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: PindaiKilat ${{ steps.meta.outputs.tag }} (Build #${{ steps.meta.outputs.version_code }})
+          make_latest: "true"
           draft: false
           prerelease: false
+          body: |
+            ## PindaiKilat ${{ steps.meta.outputs.tag }}
+
+            Aplikasi Android pemindai barcode dan QR Code **100% offline** yang dibangun **khusus untuk kebutuhan pemakaian pribadi**.
+
+            ### Informasi Rilis
+            - **Versi:** `${{ steps.meta.outputs.version_name }}` (`versionCode: ${{ steps.meta.outputs.version_code }}`)
+            - **Tag:** `${{ steps.meta.outputs.tag }}`
+            - **Commit:** `${{ steps.meta.outputs.short_sha }}`
+            - **Berkas APK:** `${{ steps.meta.outputs.apk_name }}`
+
+            ### Fitur Utama
+            - Pemindai **15 format barcode & QR Code** (QR, Data Matrix, Aztec, PDF417, EAN-13/8, UPC-A/E, Code 128/39/93, ITF, Codabar, RSS-14/Expanded) secara 100% offline.
+            - Kontrol kamera (senter, balik kamera, zoom 1x/2x, cubit zoom, mode pindai beruntun).
+            - Pindai gambar dari **Galeri** (Photo Picker) dan **Input Manual** dengan pratinjau grafik barcode offline.
+            - **Riwayat lokal Room (SQLite)** lengkap dengan pengelompokan tanggal, pencarian, filter kategori, urutan, favorit, catatan pribadi, pilih banyak item, dan *Undo* hapus.
+            - **Ekspor laporan PDF A4** bawaan Android (`PdfDocument`) dengan ringkasan statistik, pilihan cakupan data, simpan (SAF), dan bagikan (`FileProvider`).
+            - **Tema mengikuti sistem** (Ikuti Sistem / Terang / Gelap + Warna Dinamis Android 12+).
+
+            Dokumentasi lengkap tersedia di `README.md` dan `CHANGELOG.md`.
+          files: release-apk/*.apk

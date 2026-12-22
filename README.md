@@ -130,9 +130,10 @@ app/src/main/java/com/example/
 ## Build & Rilis Otomatis (GitHub)
 
 - Saat repositori di-*push* ke GitHub, halaman ini (`README.md`) akan **otomatis tampil di halaman awal repositori**.
-- Workflow GitHub Actions di `.github/workflows/android-release.yml` akan:
-  - Memverifikasi build dan menghasilkan artefak APK setiap kali ada *push* ke branch utama (`main`/`master`).
-  - Membuat **GitHub Release** otomatis beserta lampiran APK dan keterangan versi setiap kali *tag* rilis baru di-*push* (contoh: `git tag v1.0.0 && git push origin v1.0.0`).
+- Workflow GitHub Actions di `.github/workflows/android-release.yml` akan otomatis:
+  - Membaca `versionName` & `versionCode` dari `app/build.gradle.kts`.
+  - Membangun APK (`PindaiKilat-v1.0.apk`) dan mengunggahnya ke artefak Actions.
+  - Mempublikasikan/memperbarui **GitHub Release** di sidebar kanan halaman awal repositori pada setiap *push* ke branch utama (`main`/`master`), *tag* `v*`, atau tombol *Run workflow* manual.
 
 Build manual di komputer lokal:
 
