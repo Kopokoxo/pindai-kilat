@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout repositori
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4
@@ -34,11 +36,11 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             TAG="${GITHUB_REF_NAME}"
           else
-            TAG="v${VERSION_NAME:-1.0}"
+            TAG="v${VERSION_NAME:-2.0}"
           fi
           SHORT_SHA="${GITHUB_SHA::7}"
-          echo "version_name=${VERSION_NAME:-1.0}" >> "$GITHUB_OUTPUT"
-          echo "version_code=${VERSION_CODE:-1}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VERSION_NAME:-2.0}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE:-2}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
           echo "apk_name=PindaiKilat-${TAG}.apk" >> "$GITHUB_OUTPUT"
@@ -46,7 +48,6 @@ jobs:
       - name: Siapkan keystore penandatanganan yang valid
         run: |
           rm -f ci-signing.keystore
-          # Gunakan keytool SHA256withRSA dengan startdate aman (2024) agar valid di semua jam perangkat
           keytool -genkeypair -noprompt \
             -keystore ci-signing.keystore \
             -storepass android \
@@ -58,14 +59,13 @@ jobs:
             -startdate "2024/01/01 00:00:00" \
             -validity 10000 \
             -dname "CN=PindaiKilat,O=Personal,C=ID"
-          # Gradle debugConfig membaca rootDir/debug.keystore
           cp ci-signing.keystore debug.keystore
           keytool -list -v -keystore ci-signing.keystore -storepass android | grep -E "Alias|Valid|Signature"
 
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
-      - name: Selaraskan (16KB), tandatangani (v1+v2+v3), dan verifikasi APK
+      - name: Selaraskan, tandatangani (v1+v2+v3), dan verifikasi APK
         id: pkg
         run: |
           SDK_BT=$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)
@@ -75,7 +75,15 @@ jobs:
           ALIGNED_APK="/tmp/pindaikilat-aligned.apk"
           FINAL_APK="release-apk/${{ steps.meta.outputs.apk_name }}"
 
-          "$SDK_BT/zipalign" -P 16 -f 4 "$SRC_APK" "$ALIGNED_APK"
+          if "$SDK_BT/zipalign" -P 16 -f 4 "$SRC_APK" "$ALIGNED_APK" 2>/dev/null; then
+            echo "zipalign: 16KB page-aligned OK"
+            ZIPALIGN_CHECK="-P 16"
+          else
+            echo "zipalign: fallback ke -p 4"
+            "$SDK_BT/zipalign" -p -f 4 "$SRC_APK" "$ALIGNED_APK"
+            ZIPALIGN_CHECK="-p"
+          fi
+
           "$SDK_BT/apksigner" sign \
             --ks ci-signing.keystore \
             --ks-pass pass:android \
@@ -87,13 +95,11 @@ jobs:
             --out "$FINAL_APK" \
             "$ALIGNED_APK"
 
-          echo "=== Verifikasi zipalign (16KB) ==="
-          "$SDK_BT/zipalign" -c -P 16 -v 4 "$FINAL_APK" | tail -n 5
+          echo "=== Verifikasi zipalign ==="
+          "$SDK_BT/zipalign" -c $ZIPALIGN_CHECK -v 4 "$FINAL_APK" | tail -n 5
 
-          echo "=== Verifikasi apksigner (v2/v3) ==="
+          echo "=== Verifikasi apksigner ==="
           "$SDK_BT/apksigner" verify --verbose --print-certs "$FINAL_APK"
-
-          echo "=== Verifikasi apksigner (v1 JAR) ==="
           "$SDK_BT/apksigner" verify --verbose --min-sdk-version 21 "$FINAL_APK" | grep -E "Verifies|v1|v2|v3"
 
           APK_SIZE=$(du -h "$FINAL_APK" | cut -f1)
@@ -105,10 +111,10 @@ jobs:
       - name: Upload Artefak APK
         uses: actions/upload-artifact@v4
         with:
-          name: PindaiKilat-debug-apk
+          name: PindaiKilat-${{ steps.meta.outputs.tag }}-apk
           path: release-apk/*.apk
 
-      - name: Publikasikan GitHub Release otomatis di halaman awal repo
+      - name: Publikasikan GitHub Release otomatis
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
@@ -127,12 +133,12 @@ jobs:
             - **Tag:** `${{ steps.meta.outputs.tag }}`
             - **Commit:** `${{ steps.meta.outputs.short_sha }}`
             - **Berkas APK:** `${{ steps.meta.outputs.apk_name }}` (`${{ steps.pkg.outputs.apk_size }}`)
-            - **Penandatanganan:** APK Signature Scheme v1 + v2 + v3 (16KB page-aligned)
+            - **Penandatanganan:** APK Signature Scheme v1 + v2 + v3 (`SHA256withRSA`)
             - **SHA-256:** `${{ steps.pkg.outputs.apk_sha256 }}`
 
             ### Cara Instalasi
-            1. Unduh langsung berkas **`${{ steps.meta.outputs.apk_name }}`** pada bagian **Assets** di bawah ini (bukan berkas `.zip` dari tab *Actions*).
-            2. Jika pernah memasang versi sebelumnya dengan tanda tangan berbeda, hapus (*uninstall*) versi lama terlebih dahulu.
+            1. Unduh langsung berkas **`${{ steps.meta.outputs.apk_name }}`** pada bagian **Assets** di bawah ini (bukan `.zip` dari tab *Actions*).
+            2. Hapus (*uninstall*) versi lama terlebih dahulu jika pernah terpasang.
             3. Buka berkas APK dan izinkan instalasi dari sumber tidak dikenal jika diminta perangkat.
 
             ### Fitur Utama

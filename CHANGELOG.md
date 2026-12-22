@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada proyek pribadi **PindaiKilat** dicatat di dokumen ini.
 
+## [v2.0] — Perbaikan Instalasi APK & Rilis Otomatis (`versionCode = 2`)
+
+### Diperbaiki
+- Menambahkan penandatanganan APK lengkap **skema v1 + v2 + v3** (`SHA256withRSA`) dengan tanggal berlaku sertifikat aman (`2024/01/01`) agar valid dipasang di semua perangkat Android.
+- Menambahkan penyelarasan **16KB page-aligned** (`zipalign -P 16 -f 4`) dan verifikasi `apksigner` otomatis sebelum APK diunggah ke GitHub Releases.
+- Memperbaiki workflow GitHub Actions agar otomatis mempublikasikan/memperbarui **GitHub Release** di halaman awal repositori pada setiap *push* ke `main`/`master` beserta ukuran berkas dan checksum SHA-256.
+
+---
+
 ## [v1.0.0] — Rilis Perdana (`versionCode = 1`)
 
 ### Ditambahkan

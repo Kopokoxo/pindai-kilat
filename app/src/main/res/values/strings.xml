@@ -164,7 +164,7 @@
     <string name="settings_cleared">Semua riwayat telah dihapus</string>
 
     <string name="settings_section_about">Tentang &amp; Format Didukung</string>
-    <string name="settings_about_title">PindaiKilat v1.0</string>
+    <string name="settings_about_title">PindaiKilat v2.0</string>
     <string name="settings_about_subtitle">Ringan • 100% Offline • Tanpa Iklan • PDF Native</string>
     <string name="settings_formats_title">15 Format Barcode Didukung</string>
     <string name="settings_formats_desc">Seluruh pemindaian dan pembuatan grafik kode diproses langsung di perangkat menggunakan mesin dekode offline.</string>

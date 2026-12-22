@@ -1,6 +1,6 @@
 # PindaiKilat
 
-![Versi](https://img.shields.io/badge/versi-v1.0.0-006A6A?style=flat-square)
+![Versi](https://img.shields.io/badge/versi-v2.0-006A6A?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Android-2E9E6B?style=flat-square)
 ![Offline](https://img.shields.io/badge/mode-100%25%20Offline-0C5254?style=flat-square)
 ![Penggunaan](https://img.shields.io/badge/penggunaan-Pribadi-4A6363?style=flat-square)
@@ -16,9 +16,9 @@
 
 | Atribut | Nilai |
 | --- | --- |
-| **Versi Aplikasi** | `v1.0.0` (`versionName = "1.0"`) |
-| **Kode Versi** | `1` (`versionCode = 1`) |
-| **Status Rilis** | Rilis Perdana — Stabil untuk Penggunaan Pribadi |
+| **Versi Aplikasi** | `v2.0` (`versionName = "2.0"`) |
+| **Kode Versi** | `2` (`versionCode = 2`) |
+| **Status Rilis** | Rilis Terbaru — Perbaikan Tanda Tangan APK (v1+v2+v3) & Rilis Otomatis |
 | **ID Aplikasi** | `com.aistudio.pindaikilat.bxqrmk` |
 | **Minimum Android** | Android 7.0 (`minSdk = 24`) |
 | **Target Android** | API 37 (`targetSdk = 37`) |
@@ -132,7 +132,7 @@ app/src/main/java/com/example/
 - Saat repositori di-*push* ke GitHub, halaman ini (`README.md`) akan **otomatis tampil di halaman awal repositori**.
 - Workflow GitHub Actions di `.github/workflows/android-release.yml` akan otomatis:
   - Membaca `versionName` & `versionCode` dari `app/build.gradle.kts`.
-  - Membangun APK (`PindaiKilat-v1.0.apk`) dan mengunggahnya ke artefak Actions.
+  - Membangun APK (`PindaiKilat-v2.0.apk`) dan mengunggahnya ke artefak Actions.
   - Mempublikasikan/memperbarui **GitHub Release** di sidebar kanan halaman awal repositori pada setiap *push* ke branch utama (`main`/`master`), *tag* `v*`, atau tombol *Run workflow* manual.
 
 Build manual di komputer lokal:
