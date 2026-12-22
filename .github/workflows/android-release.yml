@@ -43,28 +43,64 @@ jobs:
           echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
           echo "apk_name=PindaiKilat-${TAG}.apk" >> "$GITHUB_OUTPUT"
 
-      - name: Siapkan debug keystore
+      - name: Siapkan keystore penandatanganan yang valid
         run: |
-          if [ ! -f debug.keystore ]; then
-            if [ -f debug.keystore.base64 ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
-            else
-              keytool -genkeypair -v -keystore debug.keystore \
-                -storepass android -alias androiddebugkey -keypass android \
-                -keyalg RSA -keysize 2048 -validity 10000 \
-                -dname "CN=Android Debug,O=Android,C=US"
-            fi
-          fi
+          rm -f ci-signing.keystore
+          # Gunakan keytool SHA256withRSA dengan startdate aman (2024) agar valid di semua jam perangkat
+          keytool -genkeypair -noprompt \
+            -keystore ci-signing.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -sigalg SHA256withRSA \
+            -startdate "2024/01/01 00:00:00" \
+            -validity 10000 \
+            -dname "CN=PindaiKilat,O=Personal,C=ID"
+          # Gradle debugConfig membaca rootDir/debug.keystore
+          cp ci-signing.keystore debug.keystore
+          keytool -list -v -keystore ci-signing.keystore -storepass android | grep -E "Alias|Valid|Signature"
 
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
-      - name: Siapkan berkas APK rilis
+      - name: Selaraskan (16KB), tandatangani (v1+v2+v3), dan verifikasi APK
+        id: pkg
         run: |
-          mkdir -p release-apk
+          SDK_BT=$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)
+          echo "Menggunakan build-tools: $SDK_BT"
           SRC_APK=$(ls app/build/outputs/apk/debug/*.apk | head -n1)
-          cp "$SRC_APK" "release-apk/${{ steps.meta.outputs.apk_name }}"
-          ls -lh release-apk/
+          mkdir -p release-apk
+          ALIGNED_APK="/tmp/pindaikilat-aligned.apk"
+          FINAL_APK="release-apk/${{ steps.meta.outputs.apk_name }}"
+
+          "$SDK_BT/zipalign" -P 16 -f 4 "$SRC_APK" "$ALIGNED_APK"
+          "$SDK_BT/apksigner" sign \
+            --ks ci-signing.keystore \
+            --ks-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --key-pass pass:android \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$FINAL_APK" \
+            "$ALIGNED_APK"
+
+          echo "=== Verifikasi zipalign (16KB) ==="
+          "$SDK_BT/zipalign" -c -P 16 -v 4 "$FINAL_APK" | tail -n 5
+
+          echo "=== Verifikasi apksigner (v2/v3) ==="
+          "$SDK_BT/apksigner" verify --verbose --print-certs "$FINAL_APK"
+
+          echo "=== Verifikasi apksigner (v1 JAR) ==="
+          "$SDK_BT/apksigner" verify --verbose --min-sdk-version 21 "$FINAL_APK" | grep -E "Verifies|v1|v2|v3"
+
+          APK_SIZE=$(du -h "$FINAL_APK" | cut -f1)
+          APK_SHA256=$(sha256sum "$FINAL_APK" | awk '{print $1}')
+          echo "apk_size=${APK_SIZE}" >> "$GITHUB_OUTPUT"
+          echo "apk_sha256=${APK_SHA256}" >> "$GITHUB_OUTPUT"
+          rm -f "$ALIGNED_APK" ci-signing.keystore
 
       - name: Upload Artefak APK
         uses: actions/upload-artifact@v4
@@ -90,15 +126,20 @@ jobs:
             - **Versi:** `${{ steps.meta.outputs.version_name }}` (`versionCode: ${{ steps.meta.outputs.version_code }}`)
             - **Tag:** `${{ steps.meta.outputs.tag }}`
             - **Commit:** `${{ steps.meta.outputs.short_sha }}`
-            - **Berkas APK:** `${{ steps.meta.outputs.apk_name }}`
+            - **Berkas APK:** `${{ steps.meta.outputs.apk_name }}` (`${{ steps.pkg.outputs.apk_size }}`)
+            - **Penandatanganan:** APK Signature Scheme v1 + v2 + v3 (16KB page-aligned)
+            - **SHA-256:** `${{ steps.pkg.outputs.apk_sha256 }}`
+
+            ### Cara Instalasi
+            1. Unduh langsung berkas **`${{ steps.meta.outputs.apk_name }}`** pada bagian **Assets** di bawah ini (bukan berkas `.zip` dari tab *Actions*).
+            2. Jika pernah memasang versi sebelumnya dengan tanda tangan berbeda, hapus (*uninstall*) versi lama terlebih dahulu.
+            3. Buka berkas APK dan izinkan instalasi dari sumber tidak dikenal jika diminta perangkat.
 
             ### Fitur Utama
-            - Pemindai **15 format barcode & QR Code** (QR, Data Matrix, Aztec, PDF417, EAN-13/8, UPC-A/E, Code 128/39/93, ITF, Codabar, RSS-14/Expanded) secara 100% offline.
+            - Pemindai **15 format barcode & QR Code** secara 100% offline.
             - Kontrol kamera (senter, balik kamera, zoom 1x/2x, cubit zoom, mode pindai beruntun).
             - Pindai gambar dari **Galeri** (Photo Picker) dan **Input Manual** dengan pratinjau grafik barcode offline.
-            - **Riwayat lokal Room (SQLite)** lengkap dengan pengelompokan tanggal, pencarian, filter kategori, urutan, favorit, catatan pribadi, pilih banyak item, dan *Undo* hapus.
-            - **Ekspor laporan PDF A4** bawaan Android (`PdfDocument`) dengan ringkasan statistik, pilihan cakupan data, simpan (SAF), dan bagikan (`FileProvider`).
+            - **Riwayat lokal Room (SQLite)** lengkap dengan pencarian, filter kategori, favorit, catatan pribadi, pilih banyak item, dan *Undo* hapus.
+            - **Ekspor laporan PDF A4** bawaan Android (`PdfDocument`) — simpan (SAF) dan bagikan (`FileProvider`).
             - **Tema mengikuti sistem** (Ikuti Sistem / Terang / Gelap + Warna Dinamis Android 12+).
-
-            Dokumentasi lengkap tersedia di `README.md` dan `CHANGELOG.md`.
           files: release-apk/*.apk
